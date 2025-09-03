@@ -1,0 +1,271 @@
+openapi: 3.1.0
+info:
+  title: Student API
+  version: "1.0"
+servers:
+- url: http://localhost:8080
+  description: Local Development
+tags:
+- name: student API allowing CRUD operations.
+  description: secured API endpoint to allow CRUD operations on the student entity.
+    only accessible by a valid JWT
+- name: Login API endpoint
+  description: "allow clients to login to the application, to allow them access to\
+    \ other endpoints"
+paths:
+  /api/v1/student/update:
+    post:
+      tags:
+      - student API allowing CRUD operations.
+      summary: update student data
+      description: update data of already existing students
+      operationId: updateStudent
+      parameters:
+      - name: studentData
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/CreateStudentDto"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+  /api/v1/student/create:
+    post:
+      tags:
+      - student API allowing CRUD operations.
+      summary: add new students
+      description: create new student. Add all their data.
+      operationId: createStudent
+      parameters:
+      - name: studentData
+        in: query
+        required: true
+        schema:
+          $ref: "#/components/schemas/CreateStudentDto"
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+  /api/v1/login:
+    post:
+      tags:
+      - Login API endpoint
+      summary: allow client login
+      description: "accepts client username and password, validates them and generates\
+        \ a JWT when the credentials are valid"
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserLoginDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+  /api/v1/student/get:
+    get:
+      tags:
+      - student API allowing CRUD operations.
+      summary: fetch the list of all available students.
+      description: fetch and return a list of all available students
+      operationId: getAllStudents
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+  /api/v1/student/get/{studentId}:
+    get:
+      tags:
+      - student API allowing CRUD operations.
+      summary: fetch specific student data
+      description: "fetch data specific student, as by the given student ID"
+      operationId: getStudentById
+      parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Student"
+  /api/v1/student/get-for-class/{studentClass}:
+    get:
+      tags:
+      - student API allowing CRUD operations.
+      summary: get students for a specific class.
+      description: fetch students belonging to a specified class
+      operationId: getAllStudentsForClass
+      parameters:
+      - name: studentClass
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - CLASS_ONE
+          - CLASS_TWO
+          - CLASS_THREE
+          - CLASS_FOUR
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+  /api/v1/student/classes:
+    get:
+      tags:
+      - student API allowing CRUD operations.
+      summary: fetch available student classes
+      description: return a list of available student classes
+      operationId: getStudentClasses
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudentClassDto"
+  /api/v1/student/delete/{studentId}:
+    delete:
+      tags:
+      - student API allowing CRUD operations.
+      summary: delete a student
+      description: delete existing student data. Only by changing their status to
+        deleted. No data is actually removed from the database
+      operationId: deleteStudent
+      parameters:
+      - name: studentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: integer
+                format: int32
+components:
+  schemas:
+    CreateStudentDto:
+      type: object
+      properties:
+        studentId:
+          type: integer
+          format: int64
+        firstName:
+          type: string
+        lastName:
+          type: string
+        score:
+          type: integer
+          format: int32
+        dateOfBirth:
+          type: string
+          format: date-time
+        studentClass:
+          type: string
+          enum:
+          - CLASS_ONE
+          - CLASS_TWO
+          - CLASS_THREE
+          - CLASS_FOUR
+        studentStatus:
+          type: string
+          enum:
+          - ACTIVE
+          - DELETED
+        studentPassportPhoto:
+          type: string
+          format: binary
+        studentIDFrontPhoto:
+          type: string
+          format: binary
+        studentIDBackPhoto:
+          type: string
+          format: binary
+    UserLoginDto:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+    Student:
+      type: object
+      properties:
+        studentId:
+          type: integer
+          format: int64
+        firstName:
+          type: string
+        lastName:
+          type: string
+        score:
+          type: integer
+          format: int32
+        dateOfBirth:
+          type: string
+          format: date-time
+        studentClass:
+          type: string
+          enum:
+          - CLASS_ONE
+          - CLASS_TWO
+          - CLASS_THREE
+          - CLASS_FOUR
+        studentStatus:
+          type: string
+          enum:
+          - ACTIVE
+          - DELETED
+        userRole:
+          type: string
+          enum:
+          - ADMIN
+          - STUDENT
+        studentPassportPhoto:
+          type: string
+        studentIDFrontPhoto:
+          type: string
+        studentIDBackPhoto:
+          type: string
+    StudentClassDto:
+      type: object
+      properties:
+        name:
+          type: string
+        definition:
+          type: string
